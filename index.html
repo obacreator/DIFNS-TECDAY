@@ -74,7 +74,6 @@
       font-weight: 600;
     }
 
-    /* Menu Dropdown */
     #menu-dropdown {
       display: none;
       position: absolute;
@@ -113,7 +112,6 @@
       background: #2f3238;
     }
 
-    /* Saved Modal */
     #saved-modal {
       display: none;
       position: fixed;
@@ -180,28 +178,28 @@
     const terms = [
       {
         term: "Tokens",
-        complex: "Discrete subword units generated through lexical tokenization algorithms that serve as the fundamental numerical input vectors processed by transformer-based large language models.",
-        simple: "are tiny pieces of words that an AI reads and counts like Lego bricks to understand your message."
+        complex: "discrete subword units generated through lexical tokenization algorithms that serve as the fundamental numerical input vectors processed by transformer-based large language models.",
+        simple: "tiny pieces of words that an AI reads and counts like Lego bricks to understand your message."
       },
       {
         term: "Game Engine",
-        complex: "An integrated software development framework providing core real-time subsystems including physics simulation, 2D/3D rendering pipelines, collision detection, and asset management.",
-        simple: "is the ready-made toolkit that handles gravity, graphics, and controls so creators don't have to code a game from scratch."
+        complex: "an integrated software development framework providing core real-time subsystems including physics simulation, 2D/3D rendering pipelines, collision detection, and asset management.",
+        simple: "the ready-made toolkit that handles gravity, graphics, and controls so creators don't have to code a game from scratch."
       },
       {
         term: "AI Model",
-        complex: "A parameterized mathematical function trained via gradient-based optimization on large datasets to approximate statistical patterns and generate predictive outputs.",
-        simple: "is a trained digital brain that learned from millions of examples so it can spot patterns and answer questions."
+        complex: "a parameterized mathematical function trained via gradient-based optimization on large datasets to approximate statistical patterns and generate predictive outputs.",
+        simple: "a trained digital brain that learned from millions of examples so it can spot patterns and answer questions."
       },
       {
         term: "PWA",
-        complex: "A web application utilizing service workers, web app manifests, and responsive architecture to deliver native-like offline functionality and home-screen installation across platforms.",
-        simple: "is a website that works like a real phone app—you can save it to your home screen and use it offline without an app store."
+        complex: "a web application utilizing service workers, web app manifests, and responsive architecture to deliver native-like offline functionality and home-screen installation across platforms.",
+        simple: "a website that works like a real phone app—you can save it to your home screen and use it offline without an app store."
       },
       {
         term: "API",
-        complex: "A standardized set of programmatic protocols and interface definitions enabling structured communication and data exchange between decoupled software components.",
-        simple: "is a digital waiter that takes your request to another app and brings back the exact answer you asked for."
+        complex: "a standardized set of programmatic protocols and interface definitions enabling structured communication and data exchange between decoupled software components.",
+        simple: "a digital waiter that takes your request to another app and brings back the exact answer you asked for."
       }
     ];
 
@@ -221,11 +219,11 @@
       if (!isSimple) {
         body.classList.remove("simple-mode");
         themeMeta.setAttribute("content", "#2b2d30");
-        displayText.textContent = item.complex;
+        displayText.textContent = `${item.term}: ${item.complex}`;
       } else {
         body.classList.add("simple-mode");
         themeMeta.setAttribute("content", "#000000");
-        displayText.innerHTML = `<span class="term-highlight">${item.term}</span> ${item.simple}`;
+        displayText.innerHTML = `<span class="term-highlight">${item.term}</span>: ${item.simple}`;
       }
     }
 
