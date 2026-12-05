@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#2b2d30" id="theme-meta" />
+  <meta name="theme-color" content="#4a4d52" id="theme-meta" />
   <title>DIFNS TECDAY</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,8 +17,8 @@
     }
 
     body {
-      background-color: #2b2d30;
-      color: #e4e6eb;
+      background-color: #4a4d52;
+      color: #f0f2f5;
       font-family: "Redaction 50", serif;
       height: 100dvh;
       width: 100vw;
@@ -45,23 +45,30 @@
       font-weight: 400;
       cursor: pointer;
       padding: 8px 10px;
-      color: #a0a4ab;
-      transition: color 0.25s ease;
+      transition: color 0.25s ease, text-shadow 0.25s ease;
       z-index: 10;
     }
 
     #what-btn {
       left: 18px;
       font-family: "Redaction 20", serif;
+      color: #7ad7f0;
+      text-shadow: 0 0 8px rgba(122, 215, 240, 0.45);
+    }
+
+    body.simple-mode #what-btn {
+      color: #b565ff;
+      text-shadow: 0 0 10px rgba(181, 101, 255, 0.65);
     }
 
     #menu-btn {
       right: 18px;
       font-family: -apple-system, BlinkMacSystemFont, sans-serif;
       letter-spacing: 1px;
+      color: #cfd3d9;
     }
 
-    body.simple-mode .top-btn {
+    body.simple-mode #menu-btn {
       color: #40e0d0;
     }
 
@@ -79,10 +86,14 @@
       font-family: "Montenegrin Gothic One", serif;
       font-size: 21px;
       font-weight: 400;
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.75), 0 0 20px rgba(255, 255, 255, 0.4);
+      transition: color 0.25s ease, text-shadow 0.25s ease;
     }
 
     body.simple-mode .term-word {
       color: #ffd700;
+      text-shadow: 0 0 10px rgba(255, 215, 0, 0.8), 0 0 22px rgba(255, 215, 0, 0.45);
     }
 
     #menu-dropdown {
@@ -90,8 +101,8 @@
       position: absolute;
       top: 64px;
       right: 22px;
-      background: #1c1e21;
-      border: 1px solid #3e4147;
+      background: #232528;
+      border: 1px solid #5c6066;
       border-radius: 10px;
       overflow: hidden;
       min-width: 170px;
@@ -109,8 +120,8 @@
       padding: 14px 16px;
       background: none;
       border: none;
-      border-bottom: 1px solid #2e3136;
-      color: #e4e6eb;
+      border-bottom: 1px solid #383b40;
+      color: #f0f2f5;
       font-size: 16px;
       text-align: left;
       cursor: pointer;
@@ -121,7 +132,7 @@
     }
 
     .menu-item:active {
-      background: #2f3238;
+      background: #383b40;
     }
 
     #saved-modal {
@@ -155,11 +166,12 @@
       font-family: "Montenegrin Gothic One", serif;
       font-size: 18px;
       color: #ffd700;
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
       cursor: pointer;
     }
 
     #close-modal {
-      background: #2b2d30;
+      background: #4a4d52;
       color: #ffffff;
       border: none;
       padding: 12px 24px;
@@ -232,7 +244,7 @@
       const item = terms[currentIndex];
       if (!isSimple) {
         body.classList.remove("simple-mode");
-        themeMeta.setAttribute("content", "#2b2d30");
+        themeMeta.setAttribute("content", "#4a4d52");
         displayText.innerHTML = `<span class="term-word">${item.term}</span>: ${item.complex}`;
       } else {
         body.classList.add("simple-mode");
