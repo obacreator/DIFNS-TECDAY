@@ -1,4 +1,3 @@
-# DIFNS-TECDAY
 window.TERMS_1 = [
   {
     term: "Tokens",
