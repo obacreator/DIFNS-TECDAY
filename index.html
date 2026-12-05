@@ -36,6 +36,24 @@
       color: #40e0d0;
     }
 
+    @keyframes floatSearch {
+      0%, 100% {
+        transform: translateX(-50%) translateY(0px);
+      }
+      50% {
+        transform: translateX(-50%) translateY(-5px);
+      }
+    }
+
+    @keyframes floatExample {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
     .top-btn {
       position: absolute;
       top: 22px;
@@ -76,9 +94,10 @@
       position: fixed;
       top: 66px;
       left: 50%;
-      transform: translateX(-50%);
       width: min(440px, calc(100vw - 36px));
       z-index: 12;
+      animation: floatSearch 3.6s ease-in-out infinite;
+      will-change: transform;
     }
 
     #search-input {
@@ -165,10 +184,12 @@
       line-height: 1.5;
       color: #ffff55;
       text-shadow: 2px 2px 0px #3f3f15;
+      will-change: transform;
     }
 
     body.simple-mode #mc-example.has-example {
       display: block;
+      animation: floatExample 3.2s ease-in-out infinite;
     }
 
     #status-note {
@@ -271,10 +292,14 @@
       color: #ffffff;
       border: none;
       border-radius: 6px;
-      padding: 7px 12px;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 13px;
-      font-weight: 600;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Silkscreen", monospace;
+      font-size: 16px;
+      line-height: 1;
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -393,7 +418,7 @@
         ? savedTerms.map(t => `
             <div class="saved-row">
               <div class="saved-entry" data-term="${t}">${t}</div>
-              <button class="delete-saved-btn" type="button" data-delete-term="${t}">Delete</button>
+              <button class="delete-saved-btn" type="button" data-delete-term="${t}" aria-label="Remove ${t}">×</button>
             </div>
           `).join("")
         : `<div style="color:#a0a4ab;font-size:18px;">No saved terms yet.</div>`;
