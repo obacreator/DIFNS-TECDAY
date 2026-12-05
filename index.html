@@ -113,6 +113,18 @@
       display: block;
     }
 
+    #status-note {
+      position: fixed;
+      bottom: 12px;
+      left: 16px;
+      right: 16px;
+      text-align: center;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+    }
+
     #menu-dropdown {
       display: none;
       position: absolute;
@@ -215,6 +227,8 @@
     <div id="mc-example"></div>
   </div>
 
+  <div id="status-note"></div>
+
   <div id="saved-modal">
     <div id="saved-list"></div>
     <button id="close-modal">Close</button>
@@ -224,23 +238,23 @@
     window.TERMS_1 = [];
     window.TERMS_2 = [];
     window.TERMS_3 = [];
-  </script>
-  <script src="terms1.js"></script>
-  <script src="terms2.js"></script>
-  <script src="terms3.js"></script>
-  <script>
+
     const fallbackTerms = [
       {
         term: "Tokens",
         complex: "discrete subword units generated through lexical tokenization algorithms that serve as the fundamental numerical input vectors processed by transformer-based large language models.",
         simple: "tiny word pieces the AI splits your message into so it can read and count what you typed.",
         example: "Bro typed 4,000 tokens just to say 'wyd'"
+      },
+      {
+        term: "API",
+        complex: "Application Programming Interface, a defined contract of endpoints, methods, and data formats allowing software components to communicate.",
+        simple: "a messenger interface that lets one app ask another app for data or actions.",
+        example: "App A asked App B nicely!"
       }
     ];
 
-    const terms = [...window.TERMS_1, ...window.TERMS_2, ...window.TERMS_3];
-    const activeTerms = terms.length ? terms : fallbackTerms;
-
+    let activeTerms = fallbackTerms;
     let currentIndex = 0;
     let isSimple = false;
     let savedTerms = JSON.parse(localStorage.getItem("difns_saved") || "[]");
@@ -248,6 +262,7 @@
     const body = document.body;
     const displayText = document.getElementById("display-text");
     const mcExample = document.getElementById("mc-example");
+    const statusNote = document.getElementById("status-note");
     const whatBtn = document.getElementById("what-btn");
     const menuBtn = document.getElementById("menu-btn");
     const menuDropdown = document.getElementById("menu-dropdown");
@@ -273,6 +288,45 @@
           mcExample.classList.remove("has-example");
         }
       }
+    }
+
+    function loadScriptFile(filename) {
+      return new Promise((resolve) => {
+        const script = document.createElement("script");
+        script.src = `${filename}?v=${Date.now()}`;
+        script.onload = () => resolve({ filename, ok: true });
+        script.onerror = () => resolve({ filename, ok: false });
+        document.body.appendChild(script);
+      });
+    }
+
+    async function initTerms() {
+      const results = await Promise.all([
+        loadScriptFile("terms1.js"),
+        loadScriptFile("terms2.js"),
+        loadScriptFile("terms3.js")
+      ]);
+
+      const combined = [
+        ...(Array.isArray(window.TERMS_1) ? window.TERMS_1 : []),
+        ...(Array.isArray(window.TERMS_2) ? window.TERMS_2 : []),
+        ...(Array.isArray(window.TERMS_3) ? window.TERMS_3 : [])
+      ];
+
+      if (combined.length > 0) {
+        activeTerms = combined;
+        currentIndex = 0;
+        statusNote.textContent = `${activeTerms.length} terms loaded`;
+      } else {
+        activeTerms = fallbackTerms;
+        currentIndex = 0;
+        const missing = results.filter(r => !r.ok).map(r => r.filename);
+        statusNote.textContent = missing.length
+          ? `Using starter terms (${missing.join(", ")} not found yet)`
+          : "Using starter terms (terms1.js empty or has a syntax error)";
+      }
+
+      render();
     }
 
     whatBtn.addEventListener("click", () => {
@@ -331,6 +385,7 @@
     });
 
     render();
+    initTerms();
   </script>
 </body>
 </html>
