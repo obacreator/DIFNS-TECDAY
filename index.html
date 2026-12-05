@@ -72,10 +72,68 @@
       color: #40e0d0;
     }
 
+    #search-bar-wrap {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(440px, calc(100vw - 36px));
+      z-index: 12;
+    }
+
+    #search-input {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1.5px solid #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
+
+    #search-input::placeholder {
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    #search-results {
+      display: none;
+      margin-top: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+      background: #1f2124;
+      border: 1px solid #ffffff;
+      border-radius: 12px;
+      text-align: left;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    #search-results.open {
+      display: block;
+    }
+
+    .search-result-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid #34373c;
+      color: #ffffff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .search-result-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-result-item:active {
+      background: #34373c;
+    }
+
     #content-wrap {
       max-width: 520px;
       text-align: center;
       user-select: none;
+      margin-top: 24px;
     }
 
     #display-text {
@@ -189,14 +247,40 @@
       margin-bottom: 24px;
     }
 
-    .saved-entry {
-      padding: 14px;
+    .saved-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
       border-bottom: 1px solid #2b2d30;
+    }
+
+    .saved-entry {
+      flex: 1;
+      text-align: left;
       font-family: "Montenegrin Gothic One", serif;
       font-size: 18px;
       color: #ffd700;
       text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
       cursor: pointer;
+    }
+
+    .delete-saved-btn {
+      background: #dc143c;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .delete-saved-btn:active {
+      background: #b01030;
     }
 
     #close-modal {
@@ -220,6 +304,17 @@
     <button class="menu-item" id="opt-next">1. Next Term</button>
     <button class="menu-item" id="opt-save">2. Save Term</button>
     <button class="menu-item" id="opt-saved">3. Saved List</button>
+  </div>
+
+  <div id="search-bar-wrap">
+    <input
+      id="search-input"
+      type="search"
+      placeholder="Search terms..."
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <div id="search-results"></div>
   </div>
 
   <div id="content-wrap">
@@ -267,6 +362,8 @@
     const menuBtn = document.getElementById("menu-btn");
     const menuDropdown = document.getElementById("menu-dropdown");
     const themeMeta = document.getElementById("theme-meta");
+    const searchInput = document.getElementById("search-input");
+    const searchResults = document.getElementById("search-results");
 
     function render() {
       const item = activeTerms[currentIndex];
@@ -288,6 +385,47 @@
           mcExample.classList.remove("has-example");
         }
       }
+    }
+
+    function renderSavedList() {
+      const savedList = document.getElementById("saved-list");
+      savedList.innerHTML = savedTerms.length
+        ? savedTerms.map(t => `
+            <div class="saved-row">
+              <div class="saved-entry" data-term="${t}">${t}</div>
+              <button class="delete-saved-btn" type="button" data-delete-term="${t}">Delete</button>
+            </div>
+          `).join("")
+        : `<div style="color:#a0a4ab;font-size:18px;">No saved terms yet.</div>`;
+    }
+
+    function updateSearchResults() {
+      const query = searchInput.value.trim().toLowerCase();
+      if (!query) {
+        searchResults.classList.remove("open");
+        searchResults.innerHTML = "";
+        return;
+      }
+
+      const matches = activeTerms
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) =>
+          item.term.toLowerCase().includes(query) ||
+          item.simple.toLowerCase().includes(query) ||
+          item.complex.toLowerCase().includes(query)
+        )
+        .slice(0, 12);
+
+      if (!matches.length) {
+        searchResults.innerHTML = `<div class="search-result-item" style="color:#b8bcc2;cursor:default;">No matching terms</div>`;
+        searchResults.classList.add("open");
+        return;
+      }
+
+      searchResults.innerHTML = matches
+        .map(({ item, idx }) => `<div class="search-result-item" data-index="${idx}">${item.term}</div>`)
+        .join("");
+      searchResults.classList.add("open");
     }
 
     function loadScriptFile(filename) {
@@ -329,6 +467,21 @@
       render();
     }
 
+    searchInput.addEventListener("input", updateSearchResults);
+    searchInput.addEventListener("focus", updateSearchResults);
+
+    searchResults.addEventListener("click", (e) => {
+      const target = e.target.closest(".search-result-item");
+      const rawIndex = target ? target.getAttribute("data-index") : null;
+      if (rawIndex !== null) {
+        currentIndex = Number(rawIndex);
+        isSimple = false;
+        searchInput.value = "";
+        searchResults.classList.remove("open");
+        render();
+      }
+    });
+
     whatBtn.addEventListener("click", () => {
       isSimple = !isSimple;
       menuDropdown.classList.remove("open");
@@ -340,8 +493,11 @@
       menuDropdown.classList.toggle("open");
     });
 
-    document.addEventListener("click", () => {
+    document.addEventListener("click", (e) => {
       menuDropdown.classList.remove("open");
+      if (!e.target.closest("#search-bar-wrap")) {
+        searchResults.classList.remove("open");
+      }
     });
 
     document.getElementById("opt-next").addEventListener("click", () => {
@@ -360,14 +516,19 @@
     });
 
     document.getElementById("opt-saved").addEventListener("click", () => {
-      const savedList = document.getElementById("saved-list");
-      savedList.innerHTML = savedTerms.length
-        ? savedTerms.map(t => `<div class="saved-entry" data-term="${t}">${t}</div>`).join("")
-        : `<div style="color:#a0a4ab;font-size:18px;">No saved terms yet.</div>`;
+      renderSavedList();
       document.getElementById("saved-modal").classList.add("open");
     });
 
     document.getElementById("saved-list").addEventListener("click", (e) => {
+      const deleteTerm = e.target.getAttribute("data-delete-term");
+      if (deleteTerm) {
+        savedTerms = savedTerms.filter(t => t !== deleteTerm);
+        localStorage.setItem("difns_saved", JSON.stringify(savedTerms));
+        renderSavedList();
+        return;
+      }
+
       const chosen = e.target.getAttribute("data-term");
       if (chosen) {
         const foundIndex = activeTerms.findIndex(item => item.term === chosen);
