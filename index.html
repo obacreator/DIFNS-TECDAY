@@ -7,7 +7,7 @@
   <title>DIFNS TECDAY</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montenegrin+Gothic+One&family=Redaction+20&family=Redaction+50&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montenegrin+Gothic+One&family=Redaction+20&family=Redaction+50&family=Silkscreen&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
@@ -72,14 +72,17 @@
       color: #40e0d0;
     }
 
+    #content-wrap {
+      max-width: 520px;
+      text-align: center;
+      user-select: none;
+    }
+
     #display-text {
       font-family: "Redaction 50", serif;
       font-size: 21px;
       line-height: 1.55;
       font-weight: 400;
-      text-align: center;
-      max-width: 520px;
-      user-select: none;
     }
 
     .term-word {
@@ -94,6 +97,20 @@
     body.simple-mode .term-word {
       color: #ffd700;
       text-shadow: 0 0 10px rgba(255, 215, 0, 0.8), 0 0 22px rgba(255, 215, 0, 0.45);
+    }
+
+    #mc-example {
+      display: none;
+      margin-top: 22px;
+      font-family: "Silkscreen", monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #ffff55;
+      text-shadow: 2px 2px 0px #3f3f15;
+    }
+
+    body.simple-mode #mc-example.has-example {
+      display: block;
     }
 
     #menu-dropdown {
@@ -193,7 +210,10 @@
     <button class="menu-item" id="opt-saved">3. Saved List</button>
   </div>
 
-  <div id="display-text"></div>
+  <div id="content-wrap">
+    <div id="display-text"></div>
+    <div id="mc-example"></div>
+  </div>
 
   <div id="saved-modal">
     <div id="saved-list"></div>
@@ -201,33 +221,25 @@
   </div>
 
   <script>
-    const terms = [
+    window.TERMS_1 = [];
+    window.TERMS_2 = [];
+    window.TERMS_3 = [];
+  </script>
+  <script src="terms1.js"></script>
+  <script src="terms2.js"></script>
+  <script src="terms3.js"></script>
+  <script>
+    const fallbackTerms = [
       {
         term: "Tokens",
         complex: "discrete subword units generated through lexical tokenization algorithms that serve as the fundamental numerical input vectors processed by transformer-based large language models.",
-        simple: "tiny pieces of words that an AI reads and counts like Lego bricks to understand your message."
-      },
-      {
-        term: "Game Engine",
-        complex: "an integrated software development framework providing core real-time subsystems including physics simulation, 2D/3D rendering pipelines, collision detection, and asset management.",
-        simple: "the ready-made toolkit that handles gravity, graphics, and controls so creators don't have to code a game from scratch."
-      },
-      {
-        term: "AI Model",
-        complex: "a parameterized mathematical function trained via gradient-based optimization on large datasets to approximate statistical patterns and generate predictive outputs.",
-        simple: "a trained digital brain that learned from millions of examples so it can spot patterns and answer questions."
-      },
-      {
-        term: "PWA",
-        complex: "a web application utilizing service workers, web app manifests, and responsive architecture to deliver native-like offline functionality and home-screen installation across platforms.",
-        simple: "a website that works like a real phone app—you can save it to your home screen and use it offline without an app store."
-      },
-      {
-        term: "API",
-        complex: "a standardized set of programmatic protocols and interface definitions enabling structured communication and data exchange between decoupled software components.",
-        simple: "a digital waiter that takes your request to another app and brings back the exact answer you asked for."
+        simple: "tiny word pieces the AI splits your message into so it can read and count what you typed.",
+        example: "Bro typed 4,000 tokens just to say 'wyd'"
       }
     ];
+
+    const terms = [...window.TERMS_1, ...window.TERMS_2, ...window.TERMS_3];
+    const activeTerms = terms.length ? terms : fallbackTerms;
 
     let currentIndex = 0;
     let isSimple = false;
@@ -235,21 +247,31 @@
 
     const body = document.body;
     const displayText = document.getElementById("display-text");
+    const mcExample = document.getElementById("mc-example");
     const whatBtn = document.getElementById("what-btn");
     const menuBtn = document.getElementById("menu-btn");
     const menuDropdown = document.getElementById("menu-dropdown");
     const themeMeta = document.getElementById("theme-meta");
 
     function render() {
-      const item = terms[currentIndex];
+      const item = activeTerms[currentIndex];
       if (!isSimple) {
         body.classList.remove("simple-mode");
         themeMeta.setAttribute("content", "#4a4d52");
         displayText.innerHTML = `<span class="term-word">${item.term}</span>: ${item.complex}`;
+        mcExample.classList.remove("has-example");
+        mcExample.textContent = "";
       } else {
         body.classList.add("simple-mode");
         themeMeta.setAttribute("content", "#000000");
         displayText.innerHTML = `<span class="term-word">${item.term}</span>: ${item.simple}`;
+        if (item.example) {
+          mcExample.textContent = item.example;
+          mcExample.classList.add("has-example");
+        } else {
+          mcExample.textContent = "";
+          mcExample.classList.remove("has-example");
+        }
       }
     }
 
@@ -269,13 +291,13 @@
     });
 
     document.getElementById("opt-next").addEventListener("click", () => {
-      currentIndex = (currentIndex + 1) % terms.length;
+      currentIndex = (currentIndex + 1) % activeTerms.length;
       isSimple = false;
       render();
     });
 
     document.getElementById("opt-save").addEventListener("click", () => {
-      const currentTerm = terms[currentIndex].term;
+      const currentTerm = activeTerms[currentIndex].term;
       if (!savedTerms.includes(currentTerm)) {
         savedTerms.push(currentTerm);
         localStorage.setItem("difns_saved", JSON.stringify(savedTerms));
@@ -294,7 +316,7 @@
     document.getElementById("saved-list").addEventListener("click", (e) => {
       const chosen = e.target.getAttribute("data-term");
       if (chosen) {
-        const foundIndex = terms.findIndex(item => item.term === chosen);
+        const foundIndex = activeTerms.findIndex(item => item.term === chosen);
         if (foundIndex !== -1) {
           currentIndex = foundIndex;
           isSimple = false;
