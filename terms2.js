@@ -159,4 +159,5 @@ window.TERMS_2 = [
     term: "GPU",
     complex: "Graphics Processing Unit, a high-throughput processor with thousands of parallel cores built for rendering graphics and matrix math.",
     simple: "a chip packed with tons of"
-  ]
+  }
+  ];
