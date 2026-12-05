@@ -335,3 +335,4 @@ window.TERMS_1 = [
     simple: "an AI design that splits the brain into specialist mini-teams and only wakes up the ones needed for your question.",
     example: ""
   }
+  ]
