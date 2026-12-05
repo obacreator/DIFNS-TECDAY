@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b2d30" id="theme-meta" />
   <title>DIFNS TECDAY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montenegrin+Gothic+One&family=Redaction+20&family=Redaction+50&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
@@ -16,7 +19,7 @@
     body {
       background-color: #2b2d30;
       color: #e4e6eb;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Redaction 50", serif;
       height: 100dvh;
       width: 100vw;
       display: flex;
@@ -39,7 +42,7 @@
       background: none;
       border: none;
       font-size: 18px;
-      font-weight: 600;
+      font-weight: 400;
       cursor: pointer;
       padding: 8px 10px;
       color: #a0a4ab;
@@ -49,10 +52,12 @@
 
     #what-btn {
       left: 18px;
+      font-family: "Redaction 20", serif;
     }
 
     #menu-btn {
       right: 18px;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
       letter-spacing: 1px;
     }
 
@@ -61,6 +66,7 @@
     }
 
     #display-text {
+      font-family: "Redaction 50", serif;
       font-size: 21px;
       line-height: 1.55;
       font-weight: 400;
@@ -69,9 +75,14 @@
       user-select: none;
     }
 
-    .term-highlight {
+    .term-word {
+      font-family: "Montenegrin Gothic One", serif;
+      font-size: 21px;
+      font-weight: 400;
+    }
+
+    body.simple-mode .term-word {
       color: #ffd700;
-      font-weight: 600;
     }
 
     #menu-dropdown {
@@ -85,6 +96,7 @@
       overflow: hidden;
       min-width: 170px;
       z-index: 20;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     #menu-dropdown.open {
@@ -140,6 +152,7 @@
     .saved-entry {
       padding: 14px;
       border-bottom: 1px solid #2b2d30;
+      font-family: "Montenegrin Gothic One", serif;
       font-size: 18px;
       color: #ffd700;
       cursor: pointer;
@@ -153,6 +166,7 @@
       border-radius: 8px;
       font-size: 16px;
       cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
     }
   </style>
 </head>
@@ -219,11 +233,11 @@
       if (!isSimple) {
         body.classList.remove("simple-mode");
         themeMeta.setAttribute("content", "#2b2d30");
-        displayText.textContent = `${item.term}: ${item.complex}`;
+        displayText.innerHTML = `<span class="term-word">${item.term}</span>: ${item.complex}`;
       } else {
         body.classList.add("simple-mode");
         themeMeta.setAttribute("content", "#000000");
-        displayText.innerHTML = `<span class="term-highlight">${item.term}</span>: ${item.simple}`;
+        displayText.innerHTML = `<span class="term-word">${item.term}</span>: ${item.simple}`;
       }
     }
 
