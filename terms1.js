@@ -333,4 +333,5 @@ window.TERMS_1 = [
     term: "MoE",
     complex: "Mixture of Experts, a sparse neural architecture that routes each input token to a small subset of specialized feed-forward sub-networks via a gating mechanism.",
     simple: "an AI design that splits the brain into specialist mini-teams and only wakes up the ones needed for your question.",
-    example: 
+    example: ""
+  }
